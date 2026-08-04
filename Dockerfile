@@ -6,6 +6,8 @@ LABEL author="Brett Kuskie <fullaxx@gmail.com>"
 # ------------------------------------------------------------------------------
 # Set environment variables
 ENV DEBIAN_FRONTEND=noninteractive
+ENV VIRTUAL_ENV=/opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
 
 # ------------------------------------------------------------------------------
 # Prepare Python requirements.txt
@@ -44,7 +46,9 @@ RUN apt-get update && \
       pixz \
       plzip \
       pv \
+      python3-dev \
       python3-pip \
+      python3-venv \
       run-one \
       screen \
       silversearcher-ag \
@@ -59,8 +63,8 @@ RUN apt-get update && \
       zip \
       zlib1g \
       zstd && \
-    rm /usr/lib/python3*/EXTERNALLY-MANAGED && \
-    pip3 install -r /install/requirements.txt && \
+    python3 -m venv /opt/venv && \
+    /opt/venv/bin/pip install -r /install/requirements.txt && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/* /var/tmp/* /tmp/*
 
