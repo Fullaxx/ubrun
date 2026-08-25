@@ -8,10 +8,16 @@ LABEL author="Brett Kuskie <fullaxx@gmail.com>"
 ENV DEBIAN_FRONTEND=noninteractive
 ENV VIRTUAL_ENV=/opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
+ENV GOPATH="/opt/go"
+ENV GOBIN="/opt/go/bin"
+ENV GOMODCACHE="/opt/go/pkg/mod"
+ENV GOCACHE="/opt/go/cache"
+ENV PATH="/opt/go/bin:/usr/local/go/bin:${PATH}"
 
 # ------------------------------------------------------------------------------
-# Prepare Python requirements.txt
+# Prepare Python requirements.txt and scripts
 COPY requirements.txt /install/requirements.txt
+COPY scripts /install/scripts
 
 # ------------------------------------------------------------------------------
 # Create a docker image suitable for runtime
@@ -70,6 +76,23 @@ RUN apt-get update && \
     /opt/venv/bin/pip install -r /install/requirements.txt && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/* /var/tmp/* /tmp/*
+
+# ------------------------------------------------------------------------------
+# Install golang
+RUN /install/scripts/add_golang.sh
+
+# ------------------------------------------------------------------------------
+# Pre-stage the Go module cache (mirrors the pip pre-staging above)
+COPY go.mod go.sum /install/
+RUN cd /install && go mod download
+
+# ------------------------------------------------------------------------------
+# Lock Go to fully offline operation now that toolchain/cache are staged.
+# Deliberately NOT set earlier: GOPROXY=off would break the network-dependent
+# RUN steps above if set that early.
+ENV GOTOOLCHAIN="local"
+ENV GOFLAGS="-mod=readonly"
+ENV GOPROXY="off"
 
 # ------------------------------------------------------------------------------
 # Define default command
