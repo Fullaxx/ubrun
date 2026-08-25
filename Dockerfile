@@ -1,4 +1,22 @@
 # ------------------------------------------------------------------------------
+# Build qlibc in a throwaway stage. ubrun carries no build toolchain of its
+# own (no gcc/make) -- qlibc isn't an Ubuntu package, so it has to be built
+# from source somewhere, and only the compiled library needs to end up in
+# the final image below (COPY --from=qlibc-builder), not the toolchain that
+# built it. Same source/version as brettdev's and ubdev's scripts/add_qlibc.sh.
+FROM ubuntu:noble AS qlibc-builder
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+      build-essential \
+      ca-certificates \
+      curl \
+      doxygen && \
+    rm -rf /var/lib/apt/lists/*
+COPY scripts/add_qlibc.sh /install/scripts/add_qlibc.sh
+RUN /install/scripts/add_qlibc.sh
+
+# ------------------------------------------------------------------------------
 # Pull base image
 FROM ubuntu:noble
 LABEL author="Brett Kuskie <fullaxx@gmail.com>"
@@ -76,6 +94,15 @@ RUN apt-get update && \
     /opt/venv/bin/pip install -r /install/requirements.txt && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/* /var/tmp/* /tmp/*
+
+# ------------------------------------------------------------------------------
+# Install qlibc (compiled in the qlibc-builder stage above -- no build
+# toolchain needed here, just the resulting shared library, its ldconfig
+# search-path registration, and docs)
+# Whole-dir copy is safe: /usr/lib64 is outside Ubuntu's multiarch convention (apt/dpkg only ever use /usr/lib/x86_64-linux-gnu), so only qlibc's own output can ever land there.
+COPY --from=qlibc-builder /usr/lib64/ /usr/lib64/
+COPY --from=qlibc-builder /etc/ld.so.conf.d/qlibc.conf /etc/ld.so.conf.d/qlibc.conf
+RUN ldconfig
 
 # ------------------------------------------------------------------------------
 # Install golang
