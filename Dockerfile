@@ -17,7 +17,9 @@ COPY requirements.txt /install/requirements.txt
 # Create a docker image suitable for runtime
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
+      ca-certificates \
       calc \
+      curl \
       dtach \
       hping3 \
       iproute2 \
@@ -59,6 +61,7 @@ RUN apt-get update && \
       tshark \
       unzip \
       vim-tiny \
+      wget \
       xxhash \
       zip \
       zlib1g \
