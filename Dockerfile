@@ -83,6 +83,7 @@ RUN apt-get update && \
       tcpdump \
       tmux \
       tshark \
+      unar \
       unzip \
       vim-tiny \
       wget \
