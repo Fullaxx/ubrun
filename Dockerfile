@@ -4,7 +4,7 @@
 # from source somewhere, and only the compiled library needs to end up in
 # the final image below (COPY --from=qlibc-builder), not the toolchain that
 # built it. Same source/version as brettdev's and ubdev's scripts/add_qlibc.sh.
-FROM ubuntu:noble AS qlibc-builder
+FROM ubuntu:24.04 AS qlibc-builder
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
@@ -18,7 +18,7 @@ RUN /install/scripts/add_qlibc.sh
 
 # ------------------------------------------------------------------------------
 # Pull base image
-FROM ubuntu:noble
+FROM ubuntu:24.04
 LABEL author="Brett Kuskie <fullaxx@gmail.com>"
 
 # ------------------------------------------------------------------------------
