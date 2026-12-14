@@ -45,6 +45,7 @@ RUN apt-get update && \
       calc \
       curl \
       dtach \
+      gdu \
       hping3 \
       iproute2 \
       iputils-ping \
