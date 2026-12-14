@@ -98,10 +98,12 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/* /var/tmp/* /tmp/*
 
 # ------------------------------------------------------------------------------
-# Install qlibc (compiled in the qlibc-builder stage above -- no build
-# toolchain needed here, just the resulting shared library, its ldconfig
-# search-path registration, and docs)
-# Whole-dir copy is safe: /usr/lib64 is outside Ubuntu's multiarch convention (apt/dpkg only ever use /usr/lib/x86_64-linux-gnu), so only qlibc's own output can ever land there.
+# Install qlibc (compiled in the qlibc-builder stage above --
+# no build toolchain needed here, just the resulting shared library
+# and its ldconfig search-path registration)
+# Whole-dir copy is safe: apart from qlibc's output, /usr/lib64 holds only
+# libc6's loader symlink (ld-linux-x86-64.so.2), identical in both stages,
+# so copying it over changes nothing.
 COPY --from=qlibc-builder /usr/lib64/ /usr/lib64/
 COPY --from=qlibc-builder /etc/ld.so.conf.d/qlibc.conf /etc/ld.so.conf.d/qlibc.conf
 RUN ldconfig
