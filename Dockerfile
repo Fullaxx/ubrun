@@ -4,7 +4,7 @@
 # from source somewhere, and only the compiled library needs to end up in
 # the final image below (COPY --from=qlibc-builder), not the toolchain that
 # built it. Same source/version as brettdev's and ubdev's scripts/add_qlibc.sh.
-FROM ubuntu:26.04 AS qlibc-builder
+FROM ubuntu:24.04 AS qlibc-builder
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
@@ -17,9 +17,9 @@ COPY scripts/add_qlibc.sh /install/scripts/add_qlibc.sh
 RUN /install/scripts/add_qlibc.sh
 
 # ------------------------------------------------------------------------------
-# Base Image : Ubuntu 26.04 LTS (Resolute Raccoon)
-# Support    : Apr 2026 - May 2031
-FROM ubuntu:26.04
+# Base Image : Ubuntu 24.04 LTS (Noble Numbat)
+# Support    : Apr 2024 - May 2029
+FROM ubuntu:24.04
 LABEL author="Brett Kuskie <fullaxx@gmail.com>"
 
 # ------------------------------------------------------------------------------
@@ -58,11 +58,11 @@ RUN apt-get update && \
       libgcrypt20 \
       libhiredis1.1.0 \
       libmicrohttpd12t64 \
-      libnet9 \
+      libnet1 \
       libpcap0.8t64 \
       libssl3t64 \
       libwebsockets19t64 \
-      libxml2-16 \
+      libxml2 \
       libzmq5 \
       lbzip2 \
       lrzip \
