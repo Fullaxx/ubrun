@@ -22,7 +22,6 @@ RUN /install/scripts/add_qlibc.sh
 FROM ubuntu:24.04
 LABEL author="Brett Kuskie <fullaxx@gmail.com>"
 
-
 # ------------------------------------------------------------------------------
 # Set environment variables
 ENV DEBIAN_FRONTEND=noninteractive
