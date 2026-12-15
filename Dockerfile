@@ -17,9 +17,11 @@ COPY scripts/add_qlibc.sh /install/scripts/add_qlibc.sh
 RUN /install/scripts/add_qlibc.sh
 
 # ------------------------------------------------------------------------------
-# Pull base image
+# Base Image : Ubuntu 24.04 LTS (Noble Numbat)
+# Support    : Apr 2024 - May 2029
 FROM ubuntu:24.04
 LABEL author="Brett Kuskie <fullaxx@gmail.com>"
+
 
 # ------------------------------------------------------------------------------
 # Set environment variables
